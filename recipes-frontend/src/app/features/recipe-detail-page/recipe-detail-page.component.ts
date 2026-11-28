@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 
@@ -15,19 +15,17 @@ import { RecipesApiService } from '../../core/services/recipes-api.service';
   styleUrl: './recipe-detail-page.component.css',
 })
 export class RecipeDetailPageComponent implements OnInit {
-  recipe: Recipe | null = null;
-  comments: RecipeComment[] = [];
-  loading = true;
-  message = '';
+  recipe = signal<Recipe | null>(null);
+  comments = signal<RecipeComment[]>([]);
+  loading = signal(true);
+  message = signal('');
   query = '';
 
   constructor(
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly recipesApi: RecipesApiService,
-    private readonly commentsApi: CommentsApiService,
-    private readonly ngZone: NgZone,
-    private readonly cdr: ChangeDetectorRef,
+    private readonly commentsApi: CommentsApiService
   ) {}
 
   ngOnInit(): void {
@@ -44,55 +42,43 @@ export class RecipeDetailPageComponent implements OnInit {
   }
 
   recipeFileUrl(): string {
-    if (!this.recipe) {
+    const r = this.recipe();
+    if (!r) {
       return '#';
     }
-    return this.recipesApi.buildRecipeFileUrl(this.recipe.id);
+    return this.recipesApi.buildRecipeFileUrl(r.id);
   }
 
   recipePdfUrl(): string {
-    if (!this.recipe) {
+    const r = this.recipe();
+    if (!r) {
       return '#';
     }
-    return this.recipesApi.buildRecipePdfUrl(this.recipe.id);
+    return this.recipesApi.buildRecipePdfUrl(r.id);
   }
 
   private loadRecipe(recipeId: number): void {
-    this.loading = true;
+    this.loading.set(true);
     this.recipesApi.getRecipe(recipeId).subscribe({
       next: (recipe) => {
-        this.ngZone.run(() => {
-          this.recipe = recipe;
-          this.commentsApi.listByRecipe(recipe.id).subscribe({
-            next: (comments) => {
-              this.ngZone.run(() => {
-                this.comments = comments;
-              });
-            },
-            error: () => {
-              this.ngZone.run(() => {
-                this.message = 'Impossible de charger les commentaires';
-                this.loading = false;
-                this.cdr.detectChanges();
-              });
-            },
-            complete: () => {
-              this.ngZone.run(() => {
-                this.loading = false;
-                this.cdr.detectChanges();
-              });
-            }
-          });
+        this.recipe.set(recipe);
+        this.commentsApi.listByRecipe(recipe.id).subscribe({
+          next: (comments) => {
+            this.comments.set(comments);
+          },
+          error: () => {
+            this.message.set('Impossible de charger les commentaires');
+            this.loading.set(false);
+          },
+          complete: () => {
+            this.loading.set(false);
+          }
         });
       },
       error: () => {
-        this.ngZone.run(() => {
-          this.message = 'Recette introuvable';
-          this.loading = false;
-          this.cdr.detectChanges();
-        });
-      },
-      complete: () => {}
+        this.message.set('Recette introuvable');
+        this.loading.set(false);
+      }
     });
   }
 }

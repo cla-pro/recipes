@@ -17,8 +17,8 @@
       <input type="file" (change)="onFileSelected($event)">
     </label>
 
-    <button type="submit" [disabled]="loading">{{ loading ? 'Saving...' : 'Save recipe' }}</button>
+    <button type="submit" [disabled]="loading()">{{ loading() ? 'Saving...' : 'Save recipe' }}</button>
   </form>
 
-  <p *ngIf="message.length > 0" [class.error]="isError">{{ message }}</p>
+  <p *ngIf="message().length > 0" [class.error]="isError()">{{ message() }}</p>
 </section>

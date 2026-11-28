@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -15,19 +15,17 @@ import { RecipesApiService } from '../../core/services/recipes-api.service';
 export class SearchPageComponent implements OnInit {
   readonly queryControl = new FormControl('', { nonNullable: true });
 
-  recipes: Recipe[] = [];
-  hasMoreRecipes = false;
-  loading = false;
-  message = '';
+  recipes = signal<Recipe[]>([]);
+  hasMoreRecipes = signal(false);
+  loading = signal(false);
+  message = signal('');
 
   private readonly pageSize = 50;
   
   constructor(
     private readonly recipesApi: RecipesApiService,
     private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly ngZone: NgZone,
-    private readonly cdr: ChangeDetectorRef,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -37,8 +35,8 @@ export class SearchPageComponent implements OnInit {
       if (query.length > 0) {
         this.runSearch(true);
       } else {
-        this.recipes = [];
-        this.message = '';
+        this.recipes.set([]);
+        this.message.set('');
       }
     });
   }
@@ -56,13 +54,13 @@ export class SearchPageComponent implements OnInit {
   private runSearch(reset: boolean = false): void {
     const query = this.queryControl.value.trim();
 
-    this.loading = true;
-    this.message = '';
+    this.loading.set(true);
+    this.message.set('');
     if (reset) {
-      this.recipes = [];
+      this.recipes.set([]);
     }
 
-    const chunkStart = this.recipes.length > 0 ? this.recipes[this.recipes.length - 1].id : undefined;
+    const chunkStart = this.recipes().length > 0 ? this.recipes()[this.recipes().length - 1].id : undefined;
 
     this.recipesApi
       .searchRecipes({
@@ -72,27 +70,18 @@ export class SearchPageComponent implements OnInit {
       })
       .subscribe({
         next: (found) => {
-          this.ngZone.run(() => {
-            this.recipes = [...this.recipes, ...found];
-            this.hasMoreRecipes = found.length === this.pageSize;
-            if (this.recipes.length === 0) {
-              this.message = 'Pas de recette trouvee';
-            }
-            this.cdr.detectChanges();
-          });
+          this.recipes.set([...this.recipes(), ...found]);
+          this.hasMoreRecipes.set(found.length === this.pageSize);
+          if (this.recipes().length === 0) {
+            this.message.set('Pas de recette trouvee');
+          }
         },
         error: (err: unknown) => {
-          this.ngZone.run(() => {
-            this.message = this.getErrorMessage(err);
-            this.loading = false;
-            this.cdr.detectChanges();
-          });
+          this.message.set(this.getErrorMessage(err));
+          this.loading.set(false);
         },
         complete: () => {
-          this.ngZone.run(() => {
-            this.loading = false;
-            this.cdr.detectChanges();
-          });
+          this.loading.set(false);
         }
       });
   }

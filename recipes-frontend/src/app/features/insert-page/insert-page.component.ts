@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { RecipesApiService } from '../../core/services/recipes-api.service';
@@ -23,9 +23,9 @@ export class InsertPageComponent {
   });
 
   selectedFile: File | null = null;
-  loading = false;
-  message = '';
-  isError = false;
+  loading = signal(false);
+  message = signal('');
+  isError = signal(false);
 
   constructor(
     private readonly recipesApi: RecipesApiService
@@ -54,7 +54,7 @@ export class InsertPageComponent {
       tags: this.parseTags(this.form.controls.tags.value)
     };
 
-    this.loading = true;
+    this.loading.set(true);
     this.recipesApi.createRecipe(request, this.selectedFile).subscribe({
       next: () => {
         this.form.reset({ name: '', tags: '' });
@@ -63,10 +63,10 @@ export class InsertPageComponent {
       },
       error: (err: unknown) => {
         this.markMessage(this.getErrorMessage(err), true);
-        this.loading = false;
+        this.loading.set(false);
       },
       complete: () => {
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }
@@ -89,7 +89,7 @@ export class InsertPageComponent {
   }
 
   private markMessage(message: string, isError: boolean): void {
-    this.message = message;
-    this.isError = isError;
+    this.message.set(message);
+    this.isError.set(isError);
   }
 }

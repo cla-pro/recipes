@@ -1,5 +1,5 @@
 <div class="panel">
-  <div *ngIf="recipe" class="recipe-detail">
+  <div *ngIf="recipe() as recipe" class="recipe-detail">
     <header class="headline">
       <div>
         <h2>{{ recipe.name }}</h2>
@@ -25,11 +25,11 @@
     </section>
 
     <h3>Comments</h3>
-    <p *ngIf="comments.length === 0">No comments yet.</p>
-    <ul *ngIf="comments.length > 0" class="comment-list">
-      <li *ngFor="let comment of comments">{{ comment.content }}</li>
+    <p *ngIf="comments().length === 0">No comments yet.</p>
+    <ul *ngIf="comments().length > 0" class="comment-list">
+      <li *ngFor="let comment of comments()">{{ comment.content }}</li>
     </ul>
   </div>
 
-  <p class="message" *ngIf="message.length > 0">{{ message }}</p>
+  <p class="message" *ngIf="message().length > 0">{{ message() }}</p>
 </div>
