@@ -35,20 +35,6 @@ export class RecipesApiService {
     return this.http.post<Recipe>(`${this.apiBaseUrl}/recipes`, formData);
   }
 
-  updateRecipe(request: UpsertRecipeRequest): Observable<Recipe> {
-    return this.http.put<Recipe>(`${this.apiBaseUrl}/recipes/${request.id}`, request);
-  }
-
-  uploadRecipeFile(recipeId: number, file: File): Observable<void> {
-    const formData = new FormData();
-    formData.append('file', file);
-    return this.http.post<void>(`${this.apiBaseUrl}/recipes/${recipeId}/file`, formData);
-  }
-
-  deleteRecipe(recipeId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiBaseUrl}/recipes/${recipeId}`);
-  }
-
   buildRecipeFileUrl(recipeId: number): string {
     return `${this.apiBaseUrl}/recipes/file/${recipeId}`;
   }

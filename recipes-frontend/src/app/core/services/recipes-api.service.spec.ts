@@ -94,52 +94,6 @@ describe('RecipesApiService', () => {
     request.flush(expected);
   });
 
-  it('updates a recipe', () => {
-    const payload: UpsertRecipeRequest = { id: 9, name: 'Updated soup', tags: ['easy'] };
-    const expected: Recipe = { id: 9, name: 'Updated soup', tags: ['easy'] };
-
-    service.updateRecipe(payload).subscribe((recipe) => {
-      expect(recipe).toEqual(expected);
-    });
-
-    const request = httpTestingController.expectOne('https://api.test/recipes/9');
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual(payload);
-    request.flush(expected);
-  });
-
-  it('uploads a recipe file', () => {
-    const file = new File(['new-content'], 'recipe.pdf', { type: 'application/pdf' });
-    let wasCalled = false;
-
-    service.uploadRecipeFile(4, file).subscribe(() => {
-      wasCalled = true;
-    });
-
-    const request = httpTestingController.expectOne('https://api.test/recipes/4/file');
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toBeInstanceOf(FormData);
-    const body = request.request.body as FormData;
-    expect(body.get('file')).toBe(file);
-    request.flush(null);
-
-    expect(wasCalled).toBe(true);
-  });
-
-  it('deletes a recipe', () => {
-    let wasCalled = false;
-
-    service.deleteRecipe(12).subscribe(() => {
-      wasCalled = true;
-    });
-
-    const request = httpTestingController.expectOne('https://api.test/recipes/12');
-    expect(request.request.method).toBe('DELETE');
-    request.flush(null);
-
-    expect(wasCalled).toBe(true);
-  });
-
   it('builds recipe file url', () => {
     expect(service.buildRecipeFileUrl(3)).toBe('https://api.test/recipes/file/3');
   });
