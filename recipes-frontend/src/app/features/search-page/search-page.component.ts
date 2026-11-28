@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -10,6 +10,7 @@ import { RecipesApiService } from '../../core/services/recipes-api.service';
   selector: 'app-search-page',
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './search-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './search-page.component.css'
 })
 export class SearchPageComponent implements OnInit {

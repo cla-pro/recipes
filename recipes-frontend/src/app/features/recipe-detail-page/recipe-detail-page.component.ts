@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 
@@ -12,6 +12,7 @@ import { RecipesApiService } from '../../core/services/recipes-api.service';
   selector: 'app-recipe-detail-page',
   imports: [CommonModule, RouterLink, NgxExtendedPdfViewerModule],
   templateUrl: './recipe-detail-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recipe-detail-page.component.css',
 })
 export class RecipeDetailPageComponent implements OnInit {
