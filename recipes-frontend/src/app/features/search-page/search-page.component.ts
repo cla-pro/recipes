@@ -74,7 +74,7 @@ export class SearchPageComponent implements OnInit {
           this.recipes.set([...this.recipes(), ...found]);
           this.hasMoreRecipes.set(found.length === this.pageSize);
           if (this.recipes().length === 0) {
-            this.message.set('Pas de recette trouvee');
+            this.message.set('Pas de recette trouvée');
           }
         },
         error: (err: unknown) => {
